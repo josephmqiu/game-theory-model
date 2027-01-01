@@ -13,34 +13,39 @@ import {
 /** Human-readable label for entity. Uses data.name where available, falls back to type. */
 export function entityDisplayName(entity: AnalysisEntity): string {
   const d = entity.data;
-  if ("name" in d && typeof d.name === "string" && d.name) return d.name;
-  if ("gameName" in d && typeof d.gameName === "string" && d.gameName)
-    return d.gameName;
-  if ("negotiation" in d && typeof d.negotiation === "string" && d.negotiation)
-    return d.negotiation;
-  if ("content" in d && typeof d.content === "string" && d.content)
-    return d.content;
-  if (
-    "executive_summary" in d &&
-    typeof d.executive_summary === "string" &&
-    d.executive_summary
-  )
-    return d.executive_summary;
-  if ("description" in d && typeof d.description === "string" && d.description)
-    return d.description;
-  if ("action" in d && typeof d.action === "string" && d.action)
-    return d.action;
-  return entity.type;
+  if (d && typeof d === "object") {
+    if ("name" in d && typeof d.name === "string" && d.name) return d.name;
+    if ("gameName" in d && typeof d.gameName === "string" && d.gameName)
+      return d.gameName;
+    if ("negotiation" in d && typeof d.negotiation === "string" && d.negotiation)
+      return d.negotiation;
+    if ("content" in d && typeof d.content === "string" && d.content)
+      return d.content;
+    if (
+      "executive_summary" in d &&
+      typeof d.executive_summary === "string" &&
+      d.executive_summary
+    )
+      return d.executive_summary;
+    if ("description" in d && typeof d.description === "string" && d.description)
+      return d.description;
+    if ("action" in d && typeof d.action === "string" && d.action)
+      return d.action;
+  }
+  return entity.type ?? "";
 }
 
 /** Uppercase type badge label for display. */
 function entityTypeBadge(type: EntityType): string {
-  return type.replace(/-/g, " ").toUpperCase();
+  return (type ?? "").replace(/-/g, " ").toUpperCase();
 }
 
 /** Short meta line for the entity (type + extra info). */
 function entityMetaLine(entity: AnalysisEntity): string {
   const d = entity.data;
+  if (!d || typeof d !== "object") {
+    return entity.type ?? "";
+  }
   switch (d.type) {
     case "fact":
       return `fact / ${d.category}`;
@@ -59,7 +64,7 @@ function entityMetaLine(entity: AnalysisEntity): string {
     case "escalation-rung":
       return `rung #${d.order}`;
     case "interaction-history":
-      return `history / ${d.playerPair.join(" \u2194 ")}`;
+      return `history / ${Array.isArray(d.playerPair) ? d.playerPair.join(" \u2194 ") : ""}`;
     case "repeated-game-pattern":
       return `pattern / ${d.patternType}`;
     case "trust-assessment":
@@ -69,13 +74,13 @@ function entityMetaLine(entity: AnalysisEntity): string {
     case "signaling-effect":
       return `signal`;
     case "payoff-matrix":
-      return `matrix / ${d.players.join(" vs ")}`;
+      return `matrix / ${Array.isArray(d.players) ? d.players.join(" vs ") : ""}`;
     case "game-tree":
-      return `tree / ${d.nodes.length} nodes`;
+      return `tree / ${Array.isArray(d.nodes) ? d.nodes.length : 0} nodes`;
     case "equilibrium-result":
       return `equilibrium / ${d.equilibriumType}`;
     case "cross-game-constraint-table":
-      return `constraints / ${d.games.length} games`;
+      return `constraints / ${Array.isArray(d.games) ? d.games.length : 0} games`;
     case "cross-game-effect":
       return `effect / ${d.effectType}`;
     case "signal-classification":
@@ -95,7 +100,7 @@ function entityMetaLine(entity: AnalysisEntity): string {
     case "central-thesis":
       return `thesis`;
     case "meta-check":
-      return `meta-check / ${d.questions.filter((q) => q.disruption_trigger_identified).length} triggers`;
+      return `meta-check / ${Array.isArray(d.questions) ? d.questions.filter((q) => q.disruption_trigger_identified).length : 0} triggers`;
     case "analysis-report": {
       if (
         "prediction_verdict" in d &&
@@ -110,6 +115,8 @@ function entityMetaLine(entity: AnalysisEntity): string {
       }
       return "report / analysis";
     }
+    default:
+      return entity.type ?? "";
   }
 }
 

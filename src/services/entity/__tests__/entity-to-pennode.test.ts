@@ -338,4 +338,39 @@ describe("entityToRenderNode", () => {
     const badgeChild = frame.children![0] as TextNode;
     expect(badgeChild.content).toBe("CROSS GAME EFFECT");
   });
+
+  it("handles undefined or null text in truncateEntityCardText", () => {
+    expect(truncateEntityCardText(undefined, 24)).toBe("");
+    expect(truncateEntityCardText(null, 24)).toBe("");
+  });
+
+  it("does not throw when entity.data.type is missing or unrecognized", () => {
+    const malformed = makeEntity({
+      id: "malformed-1",
+      type: "player",
+      phase: "player-identification",
+      data: { name: "Acme Corp" } as unknown as AnalysisEntity["data"],
+    });
+
+    const rn = entityToRenderNode(malformed, makeLayoutEntry({ x: 10, y: 20 }));
+    const frame = rn.node as FrameNode;
+    const nameChild = frame.children![1] as TextNode;
+    const metaChild = frame.children![2] as TextNode;
+    expect(nameChild.content).toBe("Acme Corp");
+    expect(metaChild.content).toBe("player");
+  });
+
+  it("does not throw when nested arrays on entity.data are omitted", () => {
+    const partial = makeEntity({
+      id: "partial-tree",
+      type: "game-tree",
+      phase: "formal-modeling",
+      data: { type: "game-tree" } as unknown as AnalysisEntity["data"],
+    });
+
+    const rn = entityToRenderNode(partial, makeLayoutEntry());
+    const frame = rn.node as FrameNode;
+    const metaChild = frame.children![2] as TextNode;
+    expect(metaChild.content).toBe("tree / 0 nodes");
+  });
 });

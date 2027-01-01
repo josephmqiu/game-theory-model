@@ -78,7 +78,11 @@ export function getEntityCardMetrics(
   return ENTITY_CARD_METRICS[entityType] ?? SMALL_CARD;
 }
 
-export function truncateEntityCardText(text: string, maxChars: number): string {
+export function truncateEntityCardText(
+  text: string | null | undefined,
+  maxChars: number,
+): string {
+  if (!text) return "";
   const normalized = text.replace(/\s+/g, " ").trim();
   if (!normalized) return normalized;
   if (normalized.length <= maxChars) return normalized;
